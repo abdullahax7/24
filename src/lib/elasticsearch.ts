@@ -131,7 +131,7 @@ function getIndexMapping(indexName: string) {
   }
 }
 
-export async function indexDocument(index: string, id: string, document: any) {
+export async function indexDocument(index: string, id: string, document: Record<string, unknown>) {
   try {
     await esClient.index({
       index,
@@ -156,7 +156,7 @@ export async function deleteDocument(index: string, id: string) {
   }
 }
 
-export async function searchDocuments(index: string, query: any) {
+export async function searchDocuments(index: string, query: Record<string, unknown>) {
   try {
     const response = await esClient.search({
       index,

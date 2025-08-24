@@ -1,0 +1,145 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  clerkId   String   @unique
+  email     String   @unique
+  name      String?
+  role      Role     @default(WORKER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+model Category {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  phoneModels PhoneModel[]
+
+  @@map("categories")
+}
+
+model PhoneModel {
+  id          String   @id @default(cuid())
+  name        String
+  brand       String
+  categoryId  String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  category      Category        @relation(fields: [categoryId], references: [id])
+  stockItems    StockItem[]
+  compatibility Compatibility[]
+
+  @@unique([name, brand])
+  @@map("phone_models")
+}
+
+model Part {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  partType    PartType
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  stockItems    StockItem[]
+  compatibility Compatibility[]
+
+  @@map("parts")
+}
+
+model Compatibility {
+  id           String @id @default(cuid())
+  phoneModelId String
+  partId       String
+
+  phoneModel PhoneModel @relation(fields: [phoneModelId], references: [id])
+  part       Part       @relation(fields: [partId], references: [id])
+
+  @@unique([phoneModelId, partId])
+  @@map("compatibility")
+}
+
+model StockItem {
+  id                String      @id @default(cuid())
+  phoneModelId      String?
+  partId            String?
+  itemType          ItemType
+  imei              String?     @unique
+  sku               String?
+  quantity          Int         @default(1)
+  buyingCost        Decimal
+  sellingPrice      Decimal
+  minMarginPercent  Decimal     @default(0)
+  minSellingPrice   Decimal
+  condition         Condition   @default(NEW)
+  status            StockStatus @default(AVAILABLE)
+  notes             String?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  phoneModel PhoneModel? @relation(fields: [phoneModelId], references: [id])
+  part       Part?       @relation(fields: [partId], references: [id])
+
+  @@map("stock_items")
+}
+
+enum Role {
+  ADMIN
+  WORKER
+}
+
+enum PartType {
+  SCREEN
+  BATTERY
+  CAMERA
+  CHARGING_PORT
+  SPEAKER
+  MICROPHONE
+  BUTTON
+  CASE
+  MOTHERBOARD
+  OTHER
+}
+
+enum ItemType {
+  PHONE
+  PART
+}
+
+enum Condition {
+  NEW
+  USED_EXCELLENT
+  USED_GOOD
+  USED_FAIR
+  REFURBISHED
+  DAMAGED
+}
+
+enum StockStatus {
+  AVAILABLE
+  RESERVED
+  SOLD
+  DAMAGED
+  RETURNED
+}

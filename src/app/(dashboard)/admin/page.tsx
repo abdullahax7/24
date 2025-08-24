@@ -114,7 +114,7 @@ export default async function AdminDashboard() {
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="font-medium">${item.sellingPrice}</p>
+                  <p className="font-medium">${item.sellingPrice.toString()}</p>
                   <Badge variant={item.status === 'AVAILABLE' ? 'default' : 'secondary'}>
                     {item.status}
                   </Badge>
